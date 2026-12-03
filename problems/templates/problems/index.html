@@ -79,6 +79,13 @@
             margin: 0;
         }
     </style>
+    <script>
+        // Polygon stores math as $$$...$$$; render it for display.
+        window.MathJax = {
+            tex: { inlineMath: [['$$$', '$$$']], displayMath: [['$$$$$$', '$$$$$$']] }
+        };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 </head>
 
 <body>
@@ -204,7 +211,7 @@
                     <div class="data-section">
                         <h3>Problem Statement (Legend)</h3>
                         <div class="card card-body">
-                            {{ fetched_problem.problem_statement|linebreaksbr }}
+                            {{ fetched_problem.problem_statement|safe }}
                         </div>
                     </div>
                 {% endif %}
@@ -212,7 +219,7 @@
                     <div class="data-section">
                         <h3>Input Format</h3>
                         <div class="card card-body">
-                            {{ fetched_problem.input_format|linebreaksbr }}
+                            {{ fetched_problem.input_format|safe }}
                         </div>
                     </div>
                 {% endif %}
@@ -220,7 +227,7 @@
                     <div class="data-section">
                         <h3>Output Format</h3>
                         <div class="card card-body">
-                            {{ fetched_problem.output_format|linebreaksbr }}
+                            {{ fetched_problem.output_format|safe }}
                         </div>
                     </div>
                 {% endif %}
@@ -228,7 +235,7 @@
                     <div class="data-section">
                         <h3>Notes</h3>
                         <div class="card card-body">
-                            {{ fetched_problem.notes|linebreaksbr }}
+                            {{ fetched_problem.notes|safe }}
                         </div>
                     </div>
                 {% endif %}
@@ -251,7 +258,7 @@
                         {% csrf_token %}
                         <input type="hidden" name="problem_id" value="{{ problem_id }}">
                         <input type="hidden" name="migrate_to_azure" value="1">
-                        <button class="btn btn-success {% if not db_problem %}disabled{% endif %}" type="submit" {% if not db_problem %}disabled data-bs-toggle="tooltip" data-bs-placement="top" title="Please migrate the problem to the database first."{% endif %}>Migrate Test Cases to Azure</button>
+                        <button class="btn btn-success {% if not db_problem %}disabled{% endif %}" type="submit" {% if not db_problem %}disabled data-bs-toggle="tooltip" data-bs-placement="top" title="Please migrate the problem to the database first."{% endif %}>Migrate Test Cases to {{ storage_label }}</button>
                     </form>
                 </div>
                 
@@ -429,7 +436,7 @@
         var azureForm = document.getElementById('migrate-azure-form');
         if (azureForm) {
             azureForm.addEventListener('submit', function() {
-                showLoading('Migrating to Azure...');
+                showLoading('Migrating to {{ storage_label|escapejs }}...');
             });
         }
         

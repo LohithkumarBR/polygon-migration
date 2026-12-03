@@ -1,6 +1,0 @@
-[INFO] 2026-11-19 09:33:08,492 views | Entered index view with method=GET
-[INFO] 2026-11-19 09:33:08,497 views | Exiting index view
-[INFO] 2026-11-19 09:44:31,378 views | Entered index view with method=POST
-[DEBUG] 2026-11-19 09:44:31,396 views | POST data: polygon_id=	634142, migrate_to_azure=None, migrate_to_db=None, migrate_test_cases_to_db=None, difficulty=, selected_tags=[], new_tag=
-[DEBUG] 2026-11-19 09:44:31,404 views | All POST data: {'csrfmiddlewaretoken': ['0IAUA5McEMo1BDqzBsAat16Wfe9ZjxBssVnMcOMCCY7TWFMPgBOkshEOgpoHsnYG'], 'problem_id': ['\t634142']}
-[INFO] 2026-11-19 09:44:31,405 views | Processing polygon_id=	634142

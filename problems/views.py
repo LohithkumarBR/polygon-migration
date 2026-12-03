@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from .polygon_api import PolygonAPI
 from .models import Problem, SampleTestCase, ProblemTestCase, ProblemTag
+from .storage import get_storage_label
 from django.utils.text import slugify
 from django.db.models import Q
 from bs4 import BeautifulSoup
@@ -103,8 +104,8 @@ def index(request):
         HttpResponse: The rendered index.html template with context data.
     """
     logger.info('Entered index view with method=%s', request.method)
-    context = {}
-    
+    context = {'storage_label': get_storage_label()}
+
     # Get all existing tags for the dropdown
     all_tags = ProblemTag.objects.all().order_by('tag_name')
     context['all_tags'] = all_tags
@@ -197,16 +198,9 @@ def index(request):
                         
                         # Problem exists in database, proceed with Azure migration
                         logger.info('Problem found in DB, proceeding with Azure migration')
-                        AZURE_STORAGE_ACCOUNT_URL = settings.AZURE_STORAGE_ACCOUNT_URL
-                        AZURE_TENANT_ID = settings.AZURE_TENANT_ID
-                        AZURE_CLIENT_ID = settings.AZURE_CLIENT_ID
-                        AZURE_USERNAME = settings.AZURE_USERNAME
-                        AZURE_PASSWORD = settings.AZURE_PASSWORD
-                        AZURE_CONTAINER_NAME = settings.AZURE_CONTAINER_NAME
-                        
-                        # Use the database problem ID for Azure blob naming
+                        # Use the database problem ID for blob naming
                         problem_id = problem_obj.id if problem_obj else None
-                        logger.info('Azure migration params: problem_id=%s, container=%s', problem_id, AZURE_CONTAINER_NAME)
+                        logger.info('Storage migration params: problem_id=%s, provider=%s', problem_id, settings.STORAGE_PROVIDER)
                         
                         # Remove Redis cache for this problem id before Azure migration
                         if problem_obj:
@@ -220,16 +214,7 @@ def index(request):
                         
                         logger.info('Calling migrate_to_azure_blob')
                         try:
-                            api.migrate_to_azure_blob(
-                                polygon_id,
-                                AZURE_STORAGE_ACCOUNT_URL,
-                                AZURE_TENANT_ID,
-                                AZURE_CLIENT_ID,
-                                AZURE_USERNAME,
-                                AZURE_PASSWORD,
-                                AZURE_CONTAINER_NAME,
-                                problem_id
-                            )
+                            api.migrate_to_storage(polygon_id, db_problem_id=problem_id)
                             azure_blob_uploaded = True
                             azure_blob_problem_id = problem_id
                         except Exception as e:
@@ -240,7 +225,7 @@ def index(request):
                             raise
                         logger.info('Azure migration completed successfully')
                         
-                        success_message = "Test cases migrated to Azure Blob Storage successfully."
+                        success_message = f"Test cases migrated to {get_storage_label()} successfully."
                         if custom_checker_info:
                             success_message += f" Custom checker '{custom_checker_info['name']}' was also compiled and uploaded."
                         context['success'] = success_message
